@@ -26,8 +26,7 @@ Create the bottom layer from the trunk with `gh stack init --base <trunk> <branc
 6. **All layers merge together,** never one at a time. All PRs are squash merged.
 7. **Describe each layer** in `/artifacts/pull-requests/<branch>.md`, which becomes its PR: the title line, then what it contains, what it relies on below, what the layer above adds. The Implementer role gives the format.
 8. **Name each layer for its work.** A layer is one coherent piece of work, with its own branch and PR, and both names say what that piece is.
-9. **Shared topic first.** Every PR title in a stack starts with the same topic identifier, so the stack reads as one: `<topic>: <what this layer does>`.
-10. **The topic is the issue ID,** for example `PUL-12: add the persistence`. Each layer's branch name, the bottom one included, says what the layer does and includes the ID, so Linear's GitHub integration links every layer to the issue. No layer uses the task's own branch.
+9. **Branch names start with the issue ID.** Each layer's branch, the bottom one included, starts with the Linear issue ID in lowercase and a dash, then says what the layer does: `pul-12-add-the-persistence`. This replaces the `<topic>/<concern>` naming the `gh-stack` skill suggests. That is how Linear's GitHub integration links every layer to the issue, and the orchestrator refuses a layer whose name doesn't start that way. PR titles and commit messages don't include the ID. No layer uses the task's own branch.
 
 ## Who does what
 - **Implementer / PR responder:** create and rearrange branches and commits locally with the non-interactive gh-stack commands. Never `gh stack modify`. Never push, submit or merge.
