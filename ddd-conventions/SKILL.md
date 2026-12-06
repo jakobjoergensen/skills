@@ -24,6 +24,13 @@ public interface IEntityId<TSelf> where TSelf : struct, IEntityId<TSelf>
     static abstract TSelf From(Guid value);
 }
 
+public static class EntityId
+{
+    public static Guid NotEmpty(Guid value) => value == Guid.Empty
+        ? throw new ArgumentException("An ID cannot be empty.", nameof(value))
+        : value;
+}
+
 public interface IDomainEvent;
 
 public abstract class Entity<TId>(TId id) : IEquatable<Entity<TId>> where TId : struct, IEntityId<TId>
@@ -58,37 +65,29 @@ public abstract class AggregateRoot<TId>(TId id) : Entity<TId>(id) where TId : s
 Every entity has its own ID type. `Guid` and `string` never appear as an ID in a domain or application signature.
 
 ```csharp
-public readonly record struct TaskId(Guid Value) : IEntityId<TaskId>, IParsable<TaskId>
+public readonly record struct TaskId(Guid Value) : IEntityId<TaskId>
 {
     public static TaskId New() => new(Guid.CreateVersion7());
-    public static TaskId From(Guid value) => value == Guid.Empty
-        ? throw new ArgumentException("An ID cannot be empty.", nameof(value))
-        : new TaskId(value);
 
-    public static TaskId Parse(string s, IFormatProvider? provider) => From(Guid.Parse(s, provider));
-
-    public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out TaskId result)
-    {
-        if (Guid.TryParse(s, provider, out var guid) && guid != Guid.Empty)
-        {
-            result = new TaskId(guid);
-            return true;
-        }
-
-        result = default;
-        return false;
-    }
+    public static TaskId From(Guid value) => new(EntityId.NotEmpty(value));
 
     public override string ToString() => Value.ToString();
 }
 ```
 
+- An ID is a struct, so it can't inherit shared members; keep each one to these three and put shared checks in the kernel
+  (`EntityId.NotEmpty`), not in a base type.
+- Add `IParsable<TaskId>` (`Parse` and a `TryParse` that rejects `Guid.Empty`) when an ID first crosses a string
+  boundary, such as an ASP.NET route or query value or a CLI argument. Until then, leave it out.
+- An ID that other modules use lives in the owning module's Contracts project (`dotnet-csharp-development` section 13);
+  the rest live in the domain.
+
 - IDs are generated in the domain (`TaskId.New()` inside the aggregate's factory), not by the database. They are time-ordered (`CreateVersion7`, .NET 9+; on .NET 8 use a version 7 generator or `Guid.NewGuid()` and accept random index order).
-- `default(TaskId)` holds `Guid.Empty`; treat it as invalid at boundaries. Boundary parsing goes through `TryParse`/`From`.
+- `default(TaskId)` holds `Guid.Empty`; treat it as invalid at boundaries. Boundary parsing goes through `From` or, once an ID is parsed from text, `TryParse`.
 - Wiring, once, in shared infrastructure (not per type):
-  - **EF Core:** register a generic value converter for every `IEntityId<>` type in `ConfigureConventions` (scan the module's domain assembly), mapping to `uuid`.
+  - **EF Core:** register a generic value converter for every `IEntityId<>` type in `ConfigureConventions` (scan the module's domain assembly and every Contracts assembly whose IDs it stores), mapping to `uuid`.
   - **System.Text.Json:** one `JsonConverterFactory` for `IEntityId<>` types, writing the bare GUID string.
-  - **ASP.NET Core:** `IParsable<T>` is enough for route, query and minimal-API binding.
+  - **ASP.NET Core:** `IParsable<T>`, added as above, is enough for route, query and minimal-API binding.
 - IDs don't carry behavior beyond creation and parsing. No `TaskId.Next()` sequences, no embedded type prefixes.
 
 ## 4. Value objects and validation
