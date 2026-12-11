@@ -19,7 +19,7 @@ Every task is planned, implemented and reviewed with a strict architectural mind
 
 ## 2. Planning a task (before writing code)
 
-For any non-trivial task, produce a short design note (the Architect role writes it during Refining; otherwise the Implementer does so in the first minutes of the run):
+For any non-trivial task, produce a short design note.
 
 - **Goal and non-goals**, in the user's terms.
 - **Where it lives:** which module, layer and files; what new types and interfaces appear and why each is needed.
@@ -36,9 +36,8 @@ Trivial changes (typos, one-line fixes, config values) don't need a note; say "t
 - Work inside-out: domain and its tests first, then the shell. Keep each commit coherent.
 - Reuse before adding. Search for an existing type, helper or pattern in the repo before creating one.
 - Don't add a dependency, change the schema or alter a public contract without stating it in the PR (and asking when the task didn't mention it).
-- Run the project's `verify` command before declaring done. A red result means keep working, not "report and stop".
 
-## 4. Reviewing (Architect and Reviewer)
+## 4. Reviewing
 
 Check, in order:
 
@@ -53,4 +52,4 @@ Findings cite the principle or rule ID, the location, why it matters, and a conc
 
 ## 5. When the quick path is tempting
 
-Ask, in order: Can the proper approach be done in a smaller slice? Can the task be split so the shortcut isn't needed? Can I ask for input (needs-input state)? Only then take the shortcut, declare it, and open the follow-up issue.
+Ask, in order: Can the proper approach be done in a smaller slice? Can the task be split so the shortcut isn't needed? Can I ask for input? Only then take the shortcut.
