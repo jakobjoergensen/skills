@@ -1,13 +1,13 @@
 ---
 name: functional-core-imperative-shell
-description: Use when designing, writing, refactoring or reviewing production code in any language that combines business decisions with I/O (jobs, handlers, application services, controllers, schedulers, dispatchers, workers). Applies functional core / imperative shell, read -> decide -> act: decisions are pure functions or domain methods over values that return closed decision types or result values; a thin shell gathers inputs, calls the core and carries out the decision. Also holds the production-code design rules D1-D14 (encapsulation, humble objects, domain events, interfaces only where they pay, explicit dependencies, one unit of work). Language-neutral; language skills add syntax and library specifics. Pairs with khorikov-testing.
+description: Use when designing, writing, refactoring or reviewing production code in any language that combines business decisions with I/O (jobs, handlers, application services, controllers, schedulers, dispatchers, workers). Applies functional core / imperative shell, read -> decide -> act: decisions are pure functions or domain methods over values that return closed decision types or result values; a thin shell gathers inputs, calls the core and carries out the decision. Also holds the production-code design rules D1-D14 (encapsulation, humble objects, domain events, interfaces only where they pay, explicit dependencies, one unit of work). Language-neutral; language skills add syntax and library specifics. Pairs with unit-tests.
 ---
 
 # Functional core, imperative shell (and design for testability)
 
 Every business operation has three stages: the shell **reads** (database, clock, external queries), the core **decides** (pure code over values), the shell **acts** (persists, sends, logs). The core makes every decision; the shell makes none.
 
-Rules D1-D14 below are binding; `references/design.md` has the reasoning, worked shapes and checklists. Tests for this code follow the **khorikov-testing** skill (rules M, T). Language skills say how to express these shapes idiomatically (sum types, result types, interfaces, time injection). If this skill and a language skill disagree on syntax or library choice, the language skill wins; on design rules, this one wins. `[chN]` = chapter in Khorikov's *Unit Testing Principles, Practices, and Patterns*.
+Rules D1-D14 below are binding; `references/design.md` has the reasoning, worked shapes and checklists. Tests for this code follow the **unit-tests** skill (rules M, T). Language skills say how to express these shapes idiomatically (sum types, result types, interfaces, time injection). If this skill and a language skill disagree on syntax or library choice, the language skill wins; on design rules, this one wins. `[chN]` = chapter in Khorikov's *Unit Testing Principles, Practices, and Patterns*.
 
 ## 1. Core rules (the decide part)
 
@@ -80,17 +80,17 @@ shell:
 
 ## 6. Workflow for generating or changing production code
 
-1. Identify the business operation, its client and the client's goal. Classify the code (D2) and each dependency (see khorikov-testing section 3).
+1. Identify the business operation, its client and the client's goal. Classify the code (D2) and each dependency (see unit-tests section 3).
 2. Shape it as **read, decide, act** (D1). Name the outcomes and write the decision type first. Work inside-out: core and its unit tests first, then the thin shell.
 3. Give each client goal one public operation enforcing all invariants (D5). Use value objects for domain concepts with rules.
 4. Introduce interfaces only for unmanaged dependencies or real multiple implementations (D8).
-5. Write the tests in the same change, per khorikov-testing: output- or state-based unit tests for the core; one integration test per scenario for the shell if the repo has database test infrastructure (otherwise say so, don't mock the database).
+5. Write the tests in the same change, per unit-tests: output- or state-based unit tests for the core; one integration test per scenario for the shell if the repo has database test infrastructure (otherwise say so, don't mock the database).
 6. In existing code, follow local conventions but don't extend a violation (don't add decisions to a fat handler). Refactor what you touch when cheap and safe; propose larger refactors instead of doing them unasked.
 7. Self-check: decisions free of I/O and clock reads? core takes value records, builds no entities? one call per client goal? shell has no business conditionals? dispatch exhaustive? one commit per operation? expected failures are values? no new single-implementation interfaces over in-process or managed code? no test-only production code? no circular dependency? no diagnostic logging in the domain?
 
 ## 7. Review checklist
 
-Report in the khorikov-testing review format (`references/review.md` there): Must fix / Should fix / Consider (Blocking / Suggestions / Nitpicks alongside a repo review skill), with rule IDs.
+Report in the unit-tests review format (`references/review.md` there): Must fix / Should fix / Consider (Blocking / Suggestions / Nitpicks alongside a repo review skill), with rule IDs.
 
 - **Must fix:**
   - The shell decides: a condition on business data in a job, handler or service beyond dispatching on a decision. (D1, D2)

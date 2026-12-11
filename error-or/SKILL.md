@@ -314,9 +314,9 @@ a different `IRecordingSerializer<TOutput>`. In this project's terms, a dev-tool
 to print "what did the last N operations return" generically (without a `switch` per result type)
 is the plausible use; a web app's cross-cutting request logger is the enterprise one.
 
-## 7. Testing (`khorikov-testing` T7, M10)
+## 7. Testing (`unit-tests` T7, M10)
 
-`ErrorOr<T>` is the output-based testing target `khorikov-testing` T7 asks for: a pure value to assert
+`ErrorOr<T>` is the output-based testing target `unit-tests` T7 asks for: a pure value to assert
 on, no test doubles needed. With Shouldly:
 
 ```csharp

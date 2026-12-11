@@ -16,7 +16,7 @@ order.Total.ShouldBe(42m);
 // 40
 ```
 
-This skill covers the assertion API only. What to test and how is the job of the `khorikov-testing` skill. Syntax and style belong to the C# language skill.
+This skill covers the assertion API only. What to test and how is the job of the `unit-tests` skill. Syntax and style belong to the C# language skill.
 
 ## 1. Pick the assertion
 
@@ -181,7 +181,7 @@ For larger text outputs: `text.ShouldMatchApproved();` compares to `{SourceFile}
 7. **Tolerances only for floating point and time**, as small as the computation justifies. Money is `decimal`, compared exactly.
 8. **Never assert on a `Task` you did not await**; use `await Should.ThrowAsync`, or await the call and then assert on the result.
 9. **Do not catch to assert.** No `try`/`catch` with `Assert.Fail`; use `Should.Throw` and assert on the returned exception.
-10. **Assertions don't replace the review of what is asserted.** A green Shouldly test that asserts too little, or only on mocks, still violates the `khorikov-testing` rules.
+10. **Assertions don't replace the review of what is asserted.** A green Shouldly test that asserts too little, or only on mocks, still violates the `unit-tests` rules.
 
 ## 11. Coming from FluentAssertions or Shouldly 4
 

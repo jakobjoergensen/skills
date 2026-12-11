@@ -1,5 +1,5 @@
 ---
-name: khorikov-testing
+name: unit-tests
 description: Use whenever writing, generating, refactoring or reviewing tests or production code in any language. Applies Vladimir Khorikov's classical (Detroit) school from "Unit Testing Principles, Practices, and Patterns": test observable behavior, judge tests on four pillars, mock only unmanaged out-of-process dependencies whose interactions are observable, use real in-process collaborators and the real database for managed dependencies, prefer output-based over state-based over communication-based tests. Language-neutral; language skills add framework and tooling specifics. Pairs with functional-core-imperative-shell, which holds the production-code design rules (D1-D14) these tests depend on.
 ---
 

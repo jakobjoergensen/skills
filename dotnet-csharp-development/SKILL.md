@@ -1,12 +1,12 @@
 ---
 name: dotnet-csharp-development
-description: "Use for any C#/.NET task that writes, generates, refactors or reviews C# code, production code or tests, including code reviews of new and existing code. Modern C# style and idioms for C# 12 to 14, covering layout, naming, var, records, primary constructors, collection expressions, expression-bodied members, ternaries and switch expressions, pattern matching, nullable reference types, async and CancellationToken, exceptions, LINQ and EF Core. Design and test rules stay with the khorikov-testing and functional-core-imperative-shell skills."
+description: "Use for any C#/.NET task that writes, generates, refactors or reviews C# code, production code or tests, including code reviews of new and existing code. Modern C# style and idioms for C# 12 to 14, covering layout, naming, var, records, primary constructors, collection expressions, expression-bodied members, ternaries and switch expressions, pattern matching, nullable reference types, async and CancellationToken, exceptions, LINQ and EF Core. Design and test rules stay with the unit-tests and functional-core-imperative-shell skills."
 ---
 
 # Modern C# style and idioms
 
 This skill decides how C# is written: syntax, idioms, naming, layout, nullability and async. What the code does and
-how it is structured (functional core, encapsulation, tests) is decided by the `khorikov-testing` and
+how it is structured (functional core, encapsulation, tests) is decided by the `unit-tests` and
 `functional-core-imperative-shell` skills. Where they overlap, they win on design and this skill wins on syntax.
 
 The rules are binding. The examples show the intended shape, and section 16 puts it all together. The skill is a work
@@ -85,7 +85,7 @@ still understands at a glance, and mention the choice.
 - **Acronyms**: PascalCase (`Html`, `Cpr`, `Id`)
 - **Whole words**, also for lambda parameters: `invoice => invoice.DueDate`, not `x => x.DueDate` or `inv`.
 - **English** for identifiers.
-- **Test methods** are named by the `khorikov-testing` skill (T9): underscored sentences, exempt from PascalCase and the
+- **Test methods** are named by the `unit-tests` skill (T9): underscored sentences, exempt from PascalCase and the
   `Async` suffix.
 
 ## 4. Types and declarations
@@ -286,7 +286,7 @@ still understands at a glance, and mention the choice.
   or repository. Extract one only when:
   - there are, or concretely will be, two or more implementations (a port with a real and a fake or alternative
     adapter);
-  - the dependency is an unmanaged out-of-process dependency that tests substitute (khorikov-testing M-rules), so the
+  - the dependency is an unmanaged out-of-process dependency that tests substitute (unit-tests M-rules), so the
     boundary needs a seam;
   - a framework or library contract demands it (`IHostedService`, `IValidateOptions<T>`, `IEquatable<T>`).
 
@@ -306,7 +306,7 @@ still understands at a glance, and mention the choice.
   through the call chain — the same rule, applied once per tick instead of once per request.
 - **Projects with configuration validated at startup via the options pattern**, skip otherwise: options are bound
   and validated at startup,
-  `services.AddOptions<T>().BindConfiguration(section).ValidateDataAnnotations().ValidateOnStart()` (khorikov-testing
+  `services.AddOptions<T>().BindConfiguration(section).ValidateDataAnnotations().ValidateOnStart()` (unit-tests
   D13). A project without a DI container validates its config/tuning values the same way in spirit — fail fast at
   load time, in one place, rather than letting a bad value surface as a bug three systems downstream.
 - `HttpClient` comes from `IHttpClientFactory` or a typed client, never `new HttpClient()` per call. Applies only to
@@ -314,11 +314,11 @@ still understands at a glance, and mention the choice.
 
 ## 11. Tests
 
-Test design follows `khorikov-testing`. Test code follows every rule above, plus:
+Test design follows `unit-tests`. Test code follows every rule above, plus:
 
 - **Frameworks:** test projects use **xUnit** and assert with **Shouldly** (see the `shouldly` skill for the API and
   its traps). Don't mix in other assertion libraries (`Assert.*`, FluentAssertions) in the same project.
-- **Test doubles use NSubstitute** (see the `nsubstitute` skill for the API), within the limits of `khorikov-testing`:
+- **Test doubles use NSubstitute** (see the `nsubstitute` skill for the API), within the limits of `unit-tests`:
   - Only for **unmanaged** out-of-process dependencies, behind the port the application layer declares for them (a
     third-party API, a message bus, a process the system starts). In practice that means integration tests of shells.
   - Never in unit tests of the domain or a pure core (M1), and never for managed dependencies or in-process types:
@@ -345,10 +345,10 @@ Test design follows `khorikov-testing`. Test code follows every rule above, plus
   ```
 
   Only the matching test project gets access, and the test project references the production project directly.
-- Names per khorikov-testing T9 (section 3). Async tests return `Task`, never `async void`.
+- Names per unit-tests T9 (section 3). Async tests return `Task`, never `async void`.
 - Arrange, Act and Assert are separated by a blank line, without comments. Only when a section needs blank lines of its
   own, typically in a long integration test, are the sections labelled `// Arrange`, `// Act` and `// Assert`.
-- Expected values are literals (`new DateTime(2026, 10, 12)`), never computed (khorikov-testing M10).
+- Expected values are literals (`new DateTime(2026, 10, 12)`), never computed (unit-tests M10).
 - Methods that take a token get `TestContext.Current.CancellationToken` (xUnit v3) or `CancellationToken.None`.
 
 ## 12. Features by version
@@ -427,7 +427,7 @@ Test projects mirror the same folders (section 11).
 - Cite the section (`modern-csharp §5`), group repeated findings ("9 `== null` checks, e.g. A, B"), and show the corrected
   code.
 - In a repo review skill's format, style findings go under its code quality heading, with Must fix, Should fix and
-  Consider mapped to Blocking, Suggestions and Nitpicks, as in the `khorikov-testing` review format.
+  Consider mapped to Blocking, Suggestions and Nitpicks, as in the `unit-tests` review format.
 
 ## 15. Before you finish
 

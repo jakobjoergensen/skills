@@ -1,11 +1,11 @@
 ---
 name: ddd-conventions
-description: Use when adding or changing domain types in a C#/.NET project that uses tactical DDD: aggregates, entities, value objects, strongly typed IDs, domain events, factory methods, and their EF Core mapping. Defines the shared base types, the aggregate shape, validation with ErrorOr, how events leave the aggregate, and what not to model as DDD. Complements functional-core-imperative-shell (design), khorikov-testing (tests), error-or (results), dotnet-csharp-development (syntax).
+description: Use when adding or changing domain types in a C#/.NET project that uses tactical DDD: aggregates, entities, value objects, strongly typed IDs, domain events, factory methods, and their EF Core mapping. Defines the shared base types, the aggregate shape, validation with ErrorOr, how events leave the aggregate, and what not to model as DDD. Complements functional-core-imperative-shell (design), unit-tests (tests), error-or (results), dotnet-csharp-development (syntax).
 ---
 
 # DDD conventions (C#/.NET)
 
-Tactical DDD is how the domain core is modeled in modules that have behavior. It is not applied everywhere (section 1). Design rules live in `functional-core-imperative-shell`, test rules in `khorikov-testing`/`shouldly`, the `ErrorOr` API in `error-or`, syntax in `dotnet-csharp-development`. This skill only decides the domain shapes.
+Tactical DDD is how the domain core is modeled in modules that have behavior. It is not applied everywhere (section 1). Design rules live in `functional-core-imperative-shell`, test rules in `unit-tests`/`shouldly`, the `ErrorOr` API in `error-or`, syntax in `dotnet-csharp-development`. This skill only decides the domain shapes.
 
 ## 1. Where to apply it
 
@@ -189,7 +189,7 @@ public sealed class Task : AggregateRoot<TaskId>
 
 ## 8. Testing
 
-- Test the aggregate through its public methods, with output-based and state-based tests, no mocks (khorikov-testing). Arrange with the factory or a test builder, never reflection.
+- Test the aggregate through its public methods, with output-based and state-based tests, no mocks (unit-tests). Arrange with the factory or a test builder, never reflection.
 - Assert on events with whole-record equality: `task.DomainEvents.ShouldBe([new TaskMarkedReady(task.Id, now)])`.
 - Test every factory and value-object rule at its boundary values and one failing case per rule; test every illegal transition returns the expected `Error` code.
 - Persistence: one integration test per aggregate against the real database (managed dependency), covering the round trip, the snake_case names and the concurrency token.
